@@ -13,40 +13,82 @@
  */
 
 // Source: schema.json
-export type Post = {
+export type SiteSettings = {
   _id: string;
-  _type: "post";
+  _type: "siteSettings";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title?: string;
-  slug?: Slug;
-  author?: {
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    [internalGroqTypeReferenceTo]?: "author";
+  siteName?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  homeEyebrow?: string;
+  homeTitle?: string;
+  homeDescription?: string;
+  aboutTitle?: string;
+  aboutDescription?: string;
+  aboutTopics?: Array<string>;
+  aboutWhyTitle?: string;
+  aboutWhyDescription?: string;
+  contactTitle?: string;
+  contactDescription?: string;
+  contactNoteTitle?: string;
+  contactNoteDescription?: string;
+  homepageYouTube?: {
+    url?: string;
+    title?: string;
+    autoplay?: boolean;
+    muted?: boolean;
+    controls?: boolean;
   };
-  views?: number;
-  description?: string;
-  category?: string;
-  mainImage?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+  homepageYouTubeVideos?: Array<{
+    url?: string;
+    title?: string;
+    autoplay?: boolean;
+    muted?: boolean;
+    controls?: boolean;
+    _key: string;
+  }>;
+  sponsoredLinks?: Array<{
+    title?: string;
+    sponsor?: string;
+    description?: string;
+    url?: string;
+    image?: {
+      asset?: {
+        _ref: string;
+        _type: "reference";
+        _weak?: boolean;
+        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+      };
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      _type: "image";
     };
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  };
-  pitch?: Markdown;
+    placement?: "homepage" | "article" | "footer";
+    active?: boolean;
+    _key: string;
+  }>;
+  footerDescription?: string;
+  newsletterTitle?: string;
+  newsletterDescription?: string;
+  contactEmail?: string;
+  githubUrl?: string;
+  xUrl?: string;
+  adsEnabled?: boolean;
+  adsensePublisherId?: string;
+  homeTopAdSlot?: string;
+  feedInlineAdSlot?: string;
+  articleAdSlot?: string;
+  additionalAdSlots?: Array<{
+    label?: string;
+    slotId?: string;
+    placement?: "homepage" | "article";
+    _key: string;
+  }>;
 };
-
-export type Markdown = string;
 
 export type SanityImageCrop = {
   _type: "sanity.imageCrop";
@@ -63,6 +105,61 @@ export type SanityImageHotspot = {
   height?: number;
   width?: number;
 };
+
+export type Post = {
+  _id: string;
+  _type: "post";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  author?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "author";
+  };
+  views?: number;
+  description?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  noIndex?: boolean;
+  category?: string;
+  tags?: Array<string>;
+  mainImage?: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    caption?: string;
+    _type: "image";
+  };
+  pitch?: Markdown;
+  youtubeVideo?: {
+    url?: string;
+    title?: string;
+    autoplay?: boolean;
+    muted?: boolean;
+    controls?: boolean;
+  };
+  youtubeVideos?: Array<{
+    url?: string;
+    title?: string;
+    autoplay?: boolean;
+    muted?: boolean;
+    controls?: boolean;
+    _key: string;
+  }>;
+};
+
+export type Markdown = string;
 
 export type Slug = {
   _type: "slug";
@@ -93,6 +190,9 @@ export type Author = {
     _type: "image";
   };
   bio?: string;
+  twitter?: string;
+  github?: string;
+  linkedin?: string;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -191,5 +291,407 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type AllSanitySchemaTypes = Post | Markdown | SanityImageCrop | SanityImageHotspot | Slug | Author | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
+export type AllSanitySchemaTypes = SiteSettings | SanityImageCrop | SanityImageHotspot | Post | Markdown | Slug | Author | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
 export declare const internalGroqTypeReferenceTo: unique symbol;
+// Source: sanity/lib/queries.ts
+// Variable: STARTUPS_QUERY
+// Query: *[_type == "post" && noIndex != true && !(lower(category) in ["football", "soccer", "sports", "worldcup2026", "world cup 2026"]) && defined(slug.current) && (!defined($category) || category == $category) && (!defined($search) || title match $search || category match $search || tags[] match $search || author->name match $search)] | order(_createdAt desc) {        _id,        title,        slug,        _createdAt,        _updatedAt,        author -> {          _id, name, image, bio, username        },        views,        description,        seoTitle,        seoDescription,        noIndex,        tags,        category,        mainImage      }
+export type STARTUPS_QUERYResult = Array<{
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  _createdAt: string;
+  _updatedAt: string;
+  author: {
+    _id: string;
+    name: string | null;
+    image: {
+      asset?: {
+        _ref: string;
+        _type: "reference";
+        _weak?: boolean;
+        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+      };
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+    bio: string | null;
+    username: string | null;
+  } | null;
+  views: number | null;
+  description: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  noIndex: boolean | null;
+  tags: Array<string> | null;
+  category: string | null;
+  mainImage: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    caption?: string;
+    _type: "image";
+  } | null;
+}>;
+// Variable: STARTUP_BY_ID_QUERY
+// Query: *[_type == "post" && !(lower(category) in ["football", "soccer", "sports", "worldcup2026", "world cup 2026"]) && _id == $id][0]{  _id,  title,  slug,  _createdAt,  _updatedAt,  author -> {    _id, name, username, image, bio, twitter, github, linkedin  },  views,  description,  seoTitle,  seoDescription,  noIndex,  tags,  category,  mainImage,  pitch,  youtubeVideo,  youtubeVideos[]{url, title, autoplay, muted, controls},}
+export type STARTUP_BY_ID_QUERYResult = {
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  _createdAt: string;
+  _updatedAt: string;
+  author: {
+    _id: string;
+    name: string | null;
+    username: string | null;
+    image: {
+      asset?: {
+        _ref: string;
+        _type: "reference";
+        _weak?: boolean;
+        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+      };
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+    bio: string | null;
+    twitter: string | null;
+    github: string | null;
+    linkedin: string | null;
+  } | null;
+  views: number | null;
+  description: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  noIndex: boolean | null;
+  tags: Array<string> | null;
+  category: string | null;
+  mainImage: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    caption?: string;
+    _type: "image";
+  } | null;
+  pitch: Markdown | null;
+  youtubeVideo: {
+    url?: string;
+    title?: string;
+    autoplay?: boolean;
+    muted?: boolean;
+    controls?: boolean;
+  } | null;
+  youtubeVideos: Array<{
+    url: string | null;
+    title: string | null;
+    autoplay: boolean | null;
+    muted: boolean | null;
+    controls: boolean | null;
+  }> | null;
+} | null;
+// Variable: STARTUP_BY_SLUG_QUERY
+// Query: *[_type == "post" && !(lower(category) in ["football", "soccer", "sports", "worldcup2026", "world cup 2026"]) && slug.current == $slug][0]{  _id,  title,  slug,  _createdAt,  _updatedAt,  author -> {    _id, name, username, image, bio, twitter, github, linkedin  },  views,  description,  seoTitle,  seoDescription,  noIndex,  tags,  category,  mainImage,  pitch,  youtubeVideo,  youtubeVideos[]{url, title, autoplay, muted, controls},}
+export type STARTUP_BY_SLUG_QUERYResult = {
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  _createdAt: string;
+  _updatedAt: string;
+  author: {
+    _id: string;
+    name: string | null;
+    username: string | null;
+    image: {
+      asset?: {
+        _ref: string;
+        _type: "reference";
+        _weak?: boolean;
+        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+      };
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+    bio: string | null;
+    twitter: string | null;
+    github: string | null;
+    linkedin: string | null;
+  } | null;
+  views: number | null;
+  description: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  noIndex: boolean | null;
+  tags: Array<string> | null;
+  category: string | null;
+  mainImage: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    caption?: string;
+    _type: "image";
+  } | null;
+  pitch: Markdown | null;
+  youtubeVideo: {
+    url?: string;
+    title?: string;
+    autoplay?: boolean;
+    muted?: boolean;
+    controls?: boolean;
+  } | null;
+  youtubeVideos: Array<{
+    url: string | null;
+    title: string | null;
+    autoplay: boolean | null;
+    muted: boolean | null;
+    controls: boolean | null;
+  }> | null;
+} | null;
+// Variable: STARTUPS_BY_CATEGORY_QUERY
+// Query: *[_type == "post" && noIndex != true && !(lower(category) in ["football", "soccer", "sports", "worldcup2026", "world cup 2026"]) && category == $category && _id != $id && defined(slug.current)] | order(_createdAt desc) {    _id,    title,    slug,    _createdAt,    author -> {      _id, name, image, bio, username    },    views,    description,    category,    mainImage  }[0...3]
+export type STARTUPS_BY_CATEGORY_QUERYResult = Array<{
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  _createdAt: string;
+  author: {
+    _id: string;
+    name: string | null;
+    image: {
+      asset?: {
+        _ref: string;
+        _type: "reference";
+        _weak?: boolean;
+        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+      };
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+    bio: string | null;
+    username: string | null;
+  } | null;
+  views: number | null;
+  description: string | null;
+  category: string | null;
+  mainImage: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    caption?: string;
+    _type: "image";
+  } | null;
+}>;
+// Variable: STARTUP_VIEWS_QUERY
+// Query: *[_type == "post" && _id == $id][0]{      _id, views  }
+export type STARTUP_VIEWS_QUERYResult = {
+  _id: string;
+  views: number | null;
+} | null;
+// Variable: STARTUP_CATEGORIES_QUERY
+// Query: *[_type == "post" && noIndex != true && !(lower(category) in ["football", "soccer", "sports", "worldcup2026", "world cup 2026"]) && defined(category)]{category}
+export type STARTUP_CATEGORIES_QUERYResult = Array<{
+  category: string | null;
+}>;
+// Variable: AUTHORS_QUERY
+// Query: *[_type == "author"] | order(name asc){_id, name, username, bio, image}
+export type AUTHORS_QUERYResult = Array<{
+  _id: string;
+  name: string | null;
+  username: string | null;
+  bio: string | null;
+  image: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+}>;
+// Variable: AUTHOR_BY_ID_QUERY
+// Query: *[_type == "author" && _id == $id][0]{_id, name, username, bio, image}
+export type AUTHOR_BY_ID_QUERYResult = {
+  _id: string;
+  name: string | null;
+  username: string | null;
+  bio: string | null;
+  image: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+} | null;
+// Variable: SITE_SETTINGS_QUERY
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{  siteName,  seoTitle,  seoDescription,  homeEyebrow,  homeTitle,  homeDescription,  aboutTitle,  aboutDescription,  aboutTopics,  aboutWhyTitle,  aboutWhyDescription,  contactTitle,  contactDescription,  contactNoteTitle,  contactNoteDescription,  homepageYouTube{url, title, autoplay, muted, controls},  homepageYouTubeVideos[]{url, title, autoplay, muted, controls},  sponsoredLinks[]{title, sponsor, description, url, image{asset, alt}, placement, active},  footerDescription,  newsletterTitle,  newsletterDescription,  contactEmail,  githubUrl,  xUrl,  adsEnabled,  adsensePublisherId,  homeTopAdSlot,  feedInlineAdSlot,  articleAdSlot,  additionalAdSlots[]{_key, label, slotId, placement}}
+export type SITE_SETTINGS_QUERYResult = {
+  siteName: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  homeEyebrow: string | null;
+  homeTitle: string | null;
+  homeDescription: string | null;
+  aboutTitle: string | null;
+  aboutDescription: string | null;
+  aboutTopics: Array<string> | null;
+  aboutWhyTitle: string | null;
+  aboutWhyDescription: string | null;
+  contactTitle: string | null;
+  contactDescription: string | null;
+  contactNoteTitle: string | null;
+  contactNoteDescription: string | null;
+  homepageYouTube: {
+    url: string | null;
+    title: string | null;
+    autoplay: boolean | null;
+    muted: boolean | null;
+    controls: boolean | null;
+  } | null;
+  homepageYouTubeVideos: Array<{
+    url: string | null;
+    title: string | null;
+    autoplay: boolean | null;
+    muted: boolean | null;
+    controls: boolean | null;
+  }> | null;
+  sponsoredLinks: Array<{
+    title: string | null;
+    sponsor: string | null;
+    description: string | null;
+    url: string | null;
+    image: {
+      asset: {
+        _ref: string;
+        _type: "reference";
+        _weak?: boolean;
+        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+      } | null;
+      alt: string | null;
+    } | null;
+    placement: "article" | "footer" | "homepage" | null;
+    active: boolean | null;
+  }> | null;
+  footerDescription: string | null;
+  newsletterTitle: string | null;
+  newsletterDescription: string | null;
+  contactEmail: string | null;
+  githubUrl: string | null;
+  xUrl: string | null;
+  adsEnabled: boolean | null;
+  adsensePublisherId: string | null;
+  homeTopAdSlot: string | null;
+  feedInlineAdSlot: string | null;
+  articleAdSlot: string | null;
+  additionalAdSlots: Array<{
+    _key: string;
+    label: string | null;
+    slotId: string | null;
+    placement: "article" | "homepage" | null;
+  }> | null;
+} | null;
+// Variable: STARTUPS_BY_AUTHOR_QUERY
+// Query: *[_type == "post" && noIndex != true && !(lower(category) in ["football", "soccer", "sports", "worldcup2026", "world cup 2026"]) && author._ref == $id] | order(_createdAt desc) {        _id,        title,        slug,        _createdAt,        author -> {          _id, name, image, bio, username        },        views,        description,        category,        mainImage      }
+export type STARTUPS_BY_AUTHOR_QUERYResult = Array<{
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  _createdAt: string;
+  author: {
+    _id: string;
+    name: string | null;
+    image: {
+      asset?: {
+        _ref: string;
+        _type: "reference";
+        _weak?: boolean;
+        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+      };
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+    bio: string | null;
+    username: string | null;
+  } | null;
+  views: number | null;
+  description: string | null;
+  category: string | null;
+  mainImage: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    caption?: string;
+    _type: "image";
+  } | null;
+}>;
+
+// Query TypeMap
+import "@sanity/client";
+declare module "@sanity/client" {
+  interface SanityQueries {
+    "*[_type == \"post\" && noIndex != true && !(lower(category) in [\"football\", \"soccer\", \"sports\", \"worldcup2026\", \"world cup 2026\"]) && defined(slug.current) && (!defined($category) || category == $category) && (!defined($search) || title match $search || category match $search || tags[] match $search || author->name match $search)] | order(_createdAt desc) {\n        _id,\n        title,\n        slug,\n        _createdAt,\n        _updatedAt,\n        author -> {\n          _id, name, image, bio, username\n        },\n        views,\n        description,\n        seoTitle,\n        seoDescription,\n        noIndex,\n        tags,\n        category,\n        mainImage\n      }": STARTUPS_QUERYResult;
+    "*[_type == \"post\" && !(lower(category) in [\"football\", \"soccer\", \"sports\", \"worldcup2026\", \"world cup 2026\"]) && _id == $id][0]{\n  _id,\n  title,\n  slug,\n  _createdAt,\n  _updatedAt,\n  author -> {\n    _id, name, username, image, bio, twitter, github, linkedin\n  },\n  views,\n  description,\n  seoTitle,\n  seoDescription,\n  noIndex,\n  tags,\n  category,\n  mainImage,\n  pitch,\n  youtubeVideo,\n  youtubeVideos[]{url, title, autoplay, muted, controls},\n}": STARTUP_BY_ID_QUERYResult;
+    "*[_type == \"post\" && !(lower(category) in [\"football\", \"soccer\", \"sports\", \"worldcup2026\", \"world cup 2026\"]) && slug.current == $slug][0]{\n  _id,\n  title,\n  slug,\n  _createdAt,\n  _updatedAt,\n  author -> {\n    _id, name, username, image, bio, twitter, github, linkedin\n  },\n  views,\n  description,\n  seoTitle,\n  seoDescription,\n  noIndex,\n  tags,\n  category,\n  mainImage,\n  pitch,\n  youtubeVideo,\n  youtubeVideos[]{url, title, autoplay, muted, controls},\n}": STARTUP_BY_SLUG_QUERYResult;
+    "*[_type == \"post\" && noIndex != true && !(lower(category) in [\"football\", \"soccer\", \"sports\", \"worldcup2026\", \"world cup 2026\"]) && category == $category && _id != $id && defined(slug.current)] | order(_createdAt desc) {\n    _id,\n    title,\n    slug,\n    _createdAt,\n    author -> {\n      _id, name, image, bio, username\n    },\n    views,\n    description,\n    category,\n    mainImage\n  }[0...3]": STARTUPS_BY_CATEGORY_QUERYResult;
+    "\n  *[_type == \"post\" && _id == $id][0]{\n      _id, views\n  }\n": STARTUP_VIEWS_QUERYResult;
+    "*[_type == \"post\" && noIndex != true && !(lower(category) in [\"football\", \"soccer\", \"sports\", \"worldcup2026\", \"world cup 2026\"]) && defined(category)]{category}": STARTUP_CATEGORIES_QUERYResult;
+    "*[_type == \"author\"] | order(name asc){_id, name, username, bio, image}": AUTHORS_QUERYResult;
+    "*[_type == \"author\" && _id == $id][0]{_id, name, username, bio, image}": AUTHOR_BY_ID_QUERYResult;
+    "*[_type == \"siteSettings\" && _id == \"siteSettings\"][0]{\n  siteName,\n  seoTitle,\n  seoDescription,\n  homeEyebrow,\n  homeTitle,\n  homeDescription,\n  aboutTitle,\n  aboutDescription,\n  aboutTopics,\n  aboutWhyTitle,\n  aboutWhyDescription,\n  contactTitle,\n  contactDescription,\n  contactNoteTitle,\n  contactNoteDescription,\n  homepageYouTube{url, title, autoplay, muted, controls},\n  homepageYouTubeVideos[]{url, title, autoplay, muted, controls},\n  sponsoredLinks[]{title, sponsor, description, url, image{asset, alt}, placement, active},\n  footerDescription,\n  newsletterTitle,\n  newsletterDescription,\n  contactEmail,\n  githubUrl,\n  xUrl,\n  adsEnabled,\n  adsensePublisherId,\n  homeTopAdSlot,\n  feedInlineAdSlot,\n  articleAdSlot,\n  additionalAdSlots[]{_key, label, slotId, placement}\n}": SITE_SETTINGS_QUERYResult;
+    "*[_type == \"post\" && noIndex != true && !(lower(category) in [\"football\", \"soccer\", \"sports\", \"worldcup2026\", \"world cup 2026\"]) && author._ref == $id] | order(_createdAt desc) {\n        _id,\n        title,\n        slug,\n        _createdAt,\n        author -> {\n          _id, name, image, bio, username\n        },\n        views,\n        description,\n        category,\n        mainImage\n      }": STARTUPS_BY_AUTHOR_QUERYResult;
+  }
+}

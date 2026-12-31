@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Disclaimer | Fredsazy",
   description: "Legal disclaimer for content on Fredsazy - Software development, DevOps, and technology insights.",
-  robots: "noindex, follow",
+  alternates: { canonical: "/disclaimer" },
 };
 
 export default function DisclaimerPage() {

@@ -1,47 +1,89 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight, Clock3, Sparkles } from "lucide-react";
+import AdSlot from "@/components/AdSlot";
 import SearchForm from "@/components/SearchForm";
-import StartupCard, { StartupTypeCard } from "@/components/StartupCard";
-import { STARTUPS_QUERY, STARTUP_CATEGORIES_QUERY } from "@/sanity/lib/queries";
-import { sanityFetch, SanityLive } from "@/sanity/lib/live";
+import StartupCard, { type StartupTypeCard } from "@/components/StartupCard";
+import YouTubeCarousel from "@/components/YouTubeCarousel";
+import SponsoredLinks from "@/components/SponsoredLinks";
 import { formatDate } from "@/lib/utils";
-import { EyeIcon } from "lucide-react";
 import { urlFor } from "@/sanity/lib/image";
+import { sanityFetch, SanityLive } from "@/sanity/lib/live";
+import { SITE_SETTINGS_QUERY, STARTUPS_QUERY, STARTUP_CATEGORIES_QUERY } from "@/sanity/lib/queries";
+
+const defaultTitle = "Deep tech analysis, practical engineering insights, and product strategy.";
+const defaultDescription = "Independent perspectives on software, engineering, AI, and the ideas shaping what comes next.";
+
+type SiteSettings = {
+  siteName?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  homeEyebrow?: string;
+  homeTitle?: string;
+  homeDescription?: string;
+  homepageYouTube?: { url?: string; title?: string; autoplay?: boolean; muted?: boolean; controls?: boolean };
+  homepageYouTubeVideos?: Array<{ url?: string; title?: string; autoplay?: boolean; muted?: boolean; controls?: boolean }>;
+  sponsoredLinks?: Array<{ title?: string; sponsor?: string; description?: string; url?: string; image?: { asset?: unknown; alt?: string }; placement?: "homepage" | "article" | "footer"; active?: boolean }>;
+  adsEnabled?: boolean;
+  adsensePublisherId?: string;
+  homeTopAdSlot?: string;
+  feedInlineAdSlot?: string;
+  articleAdSlot?: string;
+  additionalAdSlots?: Array<{ label?: string; slotId?: string; placement?: "homepage" | "article" }>;
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { data } = await sanityFetch({ query: SITE_SETTINGS_QUERY, params: {} });
+  const settings = (data || {}) as SiteSettings;
+  const title = settings.seoTitle || settings.homeTitle || defaultTitle;
+  const description = settings.seoDescription || settings.homeDescription || defaultDescription;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", url: "https://fredsazy.com/", title, description, siteName: settings.siteName || "Fredsazy" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 export default async function Home({ searchParams }: {
-  searchParams: Promise<{ query?: string; category?: string }>
+  searchParams: Promise<{ query?: string; category?: string }>;
 }) {
   const { query, category } = await searchParams;
   const params = { search: query || null, category: category || null };
-  const { data: posts } = await sanityFetch({ query: STARTUPS_QUERY, params });
-  const { data: categoriesData } = await sanityFetch({ query: STARTUP_CATEGORIES_QUERY, params: {} });
+  const [postsResult, categoriesResult, settingsResult] = await Promise.all([
+    sanityFetch({ query: STARTUPS_QUERY, params }),
+    sanityFetch({ query: STARTUP_CATEGORIES_QUERY, params: {} }),
+    sanityFetch({ query: SITE_SETTINGS_QUERY, params: {} }),
+  ]);
+  const posts = (postsResult.data || []) as StartupTypeCard[];
+  const settings = (settingsResult.data || {}) as SiteSettings;
   const categories = Array.from(
     new Set(
-      ((categoriesData || []) as Array<{ category?: string }>)
+      ((categoriesResult.data || []) as Array<{ category?: string }>)
         .map((item) => item.category)
-        .filter(Boolean) as string[]
-    )
-  ).slice(0, 8);
+        .filter((item): item is string => Boolean(item)),
+    ),
+  ).slice(0, 10);
+  const featured = posts[0];
 
   return (
     <>
-      <section className="hero_section">
-        <div className="section_container hero_inner">
-          <div>
-            {/* <span className="hero_badge">techfacts</span> */}
-            <h1 className="hero_title">Deep tech analysis, practical engineering insights, and product strategy.</h1>
-            <p className="hero_copy">
-              A personal tech blog for modern engineers, builders, and product thinkers who want sharper, faster learning and latest tech updates.  
-            </p>
+      <section className="editorial-hero">
+        <div className="section_container editorial-hero-inner">
+          <div className="editorial-intro">
+            <p className="editorial-eyebrow"><Sparkles aria-hidden="true" size={15} /> {settings.homeEyebrow || "Ideas for people building what’s next"}</p>
+            <h1 className="editorial-title">{settings.homeTitle || defaultTitle}</h1>
+            <p className="editorial-description">{settings.homeDescription || defaultDescription}</p>
             <SearchForm query={query} category={category} />
-
             {categories.length > 0 && (
-              <div className="mt-8">
-                <p className="text-16-medium text-muted">Filter by topic</p>
-                <div className="flex flex-wrap gap-3 mt-4">
-                  <Link href={`/${query ? `?query=${encodeURIComponent(query)}` : ``}`} className={`category-chip ${!category ? "category-chip-active" : ""}`}>
-                    All
-                  </Link>
-                  {categories.map((item: string) => (
+              <nav className="mt-7" aria-label="Browse by topic">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Explore topics</p>
+                <div className="flex flex-wrap gap-2">
+                  <Link href={query ? `/?query=${encodeURIComponent(query)}` : "/"} className={`category-chip ${!category ? "category-chip-active" : ""}`}>All topics</Link>
+                  {categories.map((item) => (
                     <Link
                       key={item}
                       href={`/?category=${encodeURIComponent(item)}${query ? `&query=${encodeURIComponent(query)}` : ""}`}
@@ -51,132 +93,94 @@ export default async function Home({ searchParams }: {
                     </Link>
                   ))}
                 </div>
-              </div>
+              </nav>
             )}
           </div>
 
-          <div className="hero_card">
-            <div className="hero_card_content">
-              <p className="text-14-normal uppercase tracking-[0.35em] text-slate-500">Featured writing</p>
-              {posts?.[0] && (
-                <h2 className="text-30-bold text-slate-950 mt-4 max-w-xl">
-                  {posts[0].title}
+          {featured ? (
+            <article className="feature-story">
+              <Link href={`/blog/${featured.slug?.current}`} className="feature-story-image-link" aria-label={`Read ${featured.title}`}>
+                <Image
+                  src={featured.mainImage ? urlFor(featured.mainImage).width(1100).height(760).fit("crop").url() : "/logo.png"}
+                  alt={featured.mainImage?.alt || featured.title || "Featured article"}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                  className="feature-story-image"
+                />
+                <span className="feature-story-label">Editor’s pick</span>
+              </Link>
+              <div className="feature-story-copy">
+                <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500">
+                  {featured.category && <span className="font-semibold text-blue-700">{featured.category}</span>}
+                  <span>{formatDate(featured._createdAt)}</span>
+                  <span className="inline-flex items-center gap-1"><Clock3 size={14} aria-hidden="true" /> Featured read</span>
+                </div>
+                <h2 className="mt-3 text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-3xl">
+                  <Link href={`/blog/${featured.slug?.current}`} className="transition hover:text-blue-700">{featured.title}</Link>
                 </h2>
-              )}
-              <p className="text-16-medium text-slate-600 mt-5 leading-relaxed max-w-lg">
-                {posts?.[0]?.description}
-              </p>
-              <div className="mt-6">
-                <Link href={`/blog/${posts?.[0]?.slug?.current}`} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
-                  Read article
-                  <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
+                {featured.description && <p className="mt-3 line-clamp-3 leading-7 text-slate-600">{featured.description}</p>}
+                <Link href={`/blog/${featured.slug?.current}`} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-950 hover:text-blue-700">
+                  Read the story <ArrowUpRight size={17} aria-hidden="true" />
                 </Link>
               </div>
+            </article>
+          ) : (
+            <div className="feature-story feature-story-empty">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700">A publication for curious builders</p>
+              <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950">Fresh thinking, grounded in practice.</h2>
+              <p className="mt-3 max-w-md leading-7 text-slate-600">New articles will appear here as soon as they are published.</p>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* <section className="section_container">
-         <div className="mb-8">
-           <h2 className="text-3xl font-bold text-slate-950">Featured Articles</h2> 
-          <p className="mt-0 text-slate-600">Hand-picked posts you shouldn't miss</p>
-        </div>
+      {settings.adsEnabled && settings.adsensePublisherId && settings.homeTopAdSlot && (
+        <AdSlot publisherId={settings.adsensePublisherId} slotId={settings.homeTopAdSlot} />
+      )}
 
-        Google AdSense Placeholder
-         <div className="mb-8 flex justify-center">
-          <div className="h-24 w-full max-w-4xl rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center text-slate-500">
-            Google AdSense Banner (728x90)
-          </div> 
-        </div> 
+      {settings.adsEnabled && settings.adsensePublisherId && settings.additionalAdSlots?.filter((ad) => ad.placement === "homepage" && ad.slotId).map((ad) => (
+        <AdSlot key={ad.slotId} publisherId={settings.adsensePublisherId} slotId={ad.slotId} />
+      ))}
 
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          Featured post cards - using first 3 posts as featured
-          {posts?.slice(0, 3).map((post: StartupTypeCard) => (
-            <article key={post._id} className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-lg">
-              <div className="mb-4 flex items-center gap-3">
-                <img
-                  src={post.author?.image ? urlFor(post.author.image).url() : "https://placehold.co/32x32"}
-                  alt={post.author?.name || "Author"}
-                  className="h-8 w-8 rounded-full"
-                />
-                <div>
-                  <p className="text-sm font-medium text-slate-950">{post.author?.name}</p>
-                  <p className="text-xs text-slate-500">{formatDate(post._createdAt)}</p>
-                </div>
-              </div>
-              <Link href={`/blog/${post.slug?.current}`}>
-                <h3 className="mb-3 text-xl font-bold text-slate-950 line-clamp-2 group-hover:text-sky-600">
-                  {post.title}
-                </h3>
-              </Link>
-              <p className="mb-4 text-slate-600 line-clamp-3">{post.description}</p>
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-                  {post.category}
-                </span>
-                <div className="flex items-center gap-1 text-xs text-slate-500">
-                  <EyeIcon className="size-4" />
-                  {post.views}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section> */}
+      <YouTubeCarousel
+        label="Featured videos"
+        videos={[
+          ...(settings.homepageYouTube ? [settings.homepageYouTube] : []),
+          ...(settings.homepageYouTubeVideos || []),
+        ]}
+      />
 
-      <section className="section_container">
-        {/* <div className="section_header">
-          <p className="text-30-semibold">
-            {category ? `Topic: ${category}` : query ? `Search results for "${query}"` : "All Articles"}
-          </p>
-          <p className="text-16-medium text-muted max-w-2xl mt-3">
-            Browse sharp writing on engineering, productivity, tooling, and modern product thinking.
-          </p>
-        </div> */}
+      <SponsoredLinks links={settings.sponsoredLinks} placement="homepage" />
 
-        {/* Google AdSense Sidebar Placeholder */}
-        {/* lg:grid-cols-[1fr_100px] */}
-        <div className="grid gap-4">
+      <section className="section_container pt-8" aria-labelledby="latest-stories-title">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
           <div>
-            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {posts?.length > 0 ? (
-                posts.slice(1, 1000).map((post: StartupTypeCard) => (
-                  <StartupCard key={post?._id} post={post} />
-                ))
-              ) : (
-                <li className="col-span-full rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-600">
-                  No articles found
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">The latest</p>
+            <h2 id="latest-stories-title" className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
+              {query ? `Results for “${query}”` : category ? `${category} stories` : "Ideas worth your time"}
+            </h2>
+          </div>
+          <p className="text-sm text-slate-500">{posts.length} {posts.length === 1 ? "story" : "stories"}</p>
+        </div>
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {posts.slice(featured ? 1 : 0).length > 0 ? (
+            <>
+              {posts.slice(featured ? 1 : 0, (featured ? 1 : 0) + 3).map((post, index) => <StartupCard key={post._id} post={post} priority={index === 0} />)}
+              {settings.adsEnabled && settings.adsensePublisherId && settings.feedInlineAdSlot && posts.length > 4 && (
+                <li className="list-none md:col-span-2 xl:col-span-3">
+                  <AdSlot publisherId={settings.adsensePublisherId} slotId={settings.feedInlineAdSlot} />
                 </li>
               )}
-            </ul>
-          </div>
-
-          {/* <aside className="space-y-6">
-            <div className="rounded-lg border border-slate-200 bg-white p-2">
-              <h3 className="text-lg font-semibold text-slate-950">Topics</h3>
-              <div className="mt-4 space-y-2">
-                {categories.slice(0, 5).map((cat: string) => (
-                  <Link
-                    key={cat}
-                    href={`/?category=${encodeURIComponent(cat)}`}
-                    className="block rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-950"
-                  >
-                    {cat}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className="h-64 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center text-slate-500">
-              Google AdSense Sidebar (300x250)
-            </div>
-          </aside> */}
-        </div>
+              {posts.slice((featured ? 1 : 0) + 3).map((post) => <StartupCard key={post._id} post={post} />)}
+            </>
+          ) : (
+            <li className="col-span-full rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-600">
+              {featured ? "That’s everything for now. Check back soon for more." : "No articles found. Try another search or topic."}
+            </li>
+          )}
+        </ul>
       </section>
-
       <SanityLive />
     </>
   );

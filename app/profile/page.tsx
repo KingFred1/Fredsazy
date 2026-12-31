@@ -3,6 +3,7 @@
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { LogOut, Mail, Calendar, Shield } from "lucide-react";
 
@@ -66,9 +67,13 @@ export default function ProfilePage() {
               {/* Avatar */}
               <div className="flex-shrink-0">
                 {user?.image ? (
-                  <img
+                  <Image
                     src={user.image}
                     alt={user.name || "User"}
+                    width={96}
+                    height={96}
+                    sizes="96px"
+                    unoptimized
                     className="h-24 w-24 rounded-full border-4 border-white shadow-lg object-cover"
                   />
                 ) : (

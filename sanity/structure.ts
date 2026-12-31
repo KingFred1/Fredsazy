@@ -7,4 +7,12 @@ export const structure: StructureResolver = (S) =>
     .items([
       S.documentTypeListItem("author").title("Authors"),
       S.documentTypeListItem("post").title("Posts"),
+      S.listItem()
+        .id("siteSettings")
+        .title("Site settings")
+        .child(
+          S.document()
+            .schemaType("siteSettings")
+            .documentId("siteSettings"),
+        ),
     ]);

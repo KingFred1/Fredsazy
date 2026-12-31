@@ -1,11 +1,26 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { client } from "@/sanity/lib/client";
 import { AUTHOR_BY_ID_QUERY, STARTUPS_BY_AUTHOR_QUERY } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
 import StartupCard, { StartupTypeCard } from "@/components/StartupCard";
+import type { Metadata } from "next";
 
 // Next.js 16: params is a Promise
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const author = await client.fetch(AUTHOR_BY_ID_QUERY, { id });
+  if (!author) return { title: "Author not found", robots: { index: false, follow: true } };
+
+  return {
+    title: `${author.name || "Author"} — articles and profile`,
+    description: author.bio || `Read articles by ${author.name || "this Fredsazy author"}.`,
+    alternates: { canonical: `/author/${id}` },
+    openGraph: { type: "profile", title: author.name || "Fredsazy author", description: author.bio || undefined },
+  };
+}
+
 export default async function AuthorPage({ 
   params 
 }: { 
@@ -28,11 +43,12 @@ export default async function AuthorPage({
         <div className="rounded-[32px] border border-slate-200 bg-slate-50 p-8">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-5">
-              <img
-                src={author.image ? urlFor(author.image).url() : "https://placehold.co/96x96"}
+              <Image
+                src={author.image ? urlFor(author.image).width(192).height(192).fit("crop").url() : "/logo.png"}
                 alt={author.name || "Author avatar"}
                 width={96}
                 height={96}
+                sizes="96px"
                 className="h-24 w-24 rounded-full object-cover"
               />
               <div>

@@ -1,4 +1,11 @@
 import React from "react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Privacy policy",
+  description: "Read how Fredsazy collects, uses, and protects information when you use this website.",
+  alternates: { canonical: "/privacy" },
+};
 
 export default function PrivacyPage() {
   return (
@@ -12,7 +19,7 @@ export default function PrivacyPage() {
         </p>
         <div className="prose prose-slate max-w-none">
           <p>
-            This Privacy Policy describes how techfacts ("we", "us", or "our") collects, uses, and protects your information when you use our website.
+            This Privacy Policy describes how Fredsazy ("we", "us", or "our") collects, uses, and protects your information when you use our website.
           </p>
           <h2>Information We Collect</h2>
           <p>
@@ -28,7 +35,7 @@ export default function PrivacyPage() {
           </p>
           <h2>Contact Us</h2>
           <p>
-            If you have any questions about this Privacy Policy, please contact us at hello@techfacts.dev.
+            If you have any questions about this Privacy Policy, please contact us at hello@fredsazy.com.
           </p>
         </div>
       </div>

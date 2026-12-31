@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { Mail } from "lucide-react";
 
-export default function NewsletterSignup() {
+export default function NewsletterSignup({
+  title = "Get the best stories",
+  description = "A considered selection of new articles and ideas, delivered occasionally.",
+}: { title?: string; description?: string }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
     "idle"
@@ -54,43 +57,41 @@ export default function NewsletterSignup() {
   };
 
   return (
-    <div className="bg-indigo-600 rounded-lg p-6 sm:p-8">
-      <div className="max-w-md mx-auto">
-        <h3 className="text-2xl font-bold text-white mb-2">Stay Updated</h3>
-        <p className="text-indigo-100 mb-6">
-          Subscribe to our newsletter for the latest tech insights and updates.
-        </p>
+      <div>
+        <h2 className="text-sm font-semibold text-slate-950">{title}</h2>
+        <p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
 
         {status === "success" && (
-          <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-lg text-sm">
+          <div role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">
             {message}
           </div>
         )}
 
         {status === "error" && (
-          <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-lg text-sm">
+          <div role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">
             {message}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="flex gap-2">
+        <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-2 sm:flex-row">
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="your@email.com"
-            className="flex-1 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            placeholder="you@example.com"
+            aria-label="Email address for newsletter"
+            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200"
             required
           />
           <button
             type="submit"
             disabled={status === "loading"}
-            className="bg-white text-indigo-600 px-4 py-2 rounded-lg font-semibold hover:bg-indigo-50 transition disabled:opacity-50"
+            aria-label="Subscribe to newsletter"
+            className="inline-flex min-h-10 items-center justify-center rounded-lg bg-slate-950 px-4 py-2 font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
           >
             {status === "loading" ? "..." : <Mail className="h-5 w-5" />}
           </button>
         </form>
-      </div>
     </div>
   );
 }

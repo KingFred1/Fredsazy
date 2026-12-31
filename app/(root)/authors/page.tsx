@@ -1,7 +1,15 @@
 import Link from "next/link";
+import Image from "next/image";
 import { sanityFetch } from "@/sanity/lib/live";
 import { AUTHORS_QUERY } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Authors",
+  description: "Meet the writers and contributors publishing practical technology and engineering insights on Fredsazy.",
+  alternates: { canonical: "/authors" },
+};
 
 export default async function AuthorsPage() {
   const { data: authors } = await sanityFetch({ query: AUTHORS_QUERY, params: {} });
@@ -27,11 +35,12 @@ export default async function AuthorsPage() {
               className="group rounded-[28px] border border-slate-200 bg-white p-8 transition hover:-translate-y-1 hover:shadow-xl"
             >
               <div className="flex items-center gap-4">
-                <img
-                  src={author.image ? urlFor(author.image).url() : "https://placehold.co/64x64"}
+                <Image
+                  src={author.image ? urlFor(author.image).width(128).height(128).fit("crop").url() : "/logo.png"}
                   alt={author.name || "author avatar"}
                   width={64}
                   height={64}
+                  sizes="64px"
                   className="h-16 w-16 rounded-full object-cover"
                 />
                 <div>

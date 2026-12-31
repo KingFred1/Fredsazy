@@ -34,6 +34,9 @@ export const author =  defineType({
         name: "bio",
         type: "text",
       }),
+      defineField({ name: "twitter", title: "X / Twitter username", type: "string" }),
+      defineField({ name: "github", title: "GitHub username", type: "string" }),
+      defineField({ name: "linkedin", title: "LinkedIn username", type: "string" }),
     ],
     preview: {
       select: {

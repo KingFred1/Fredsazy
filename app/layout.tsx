@@ -84,7 +84,6 @@ export const metadata: Metadata = {
   publisher: "Fredsazy",
   metadataBase: new URL("https://fredsazy.com"),
   alternates: {
-    canonical: "/",
     types: {
       "application/rss+xml": "/feed.xml",
     },
@@ -92,14 +91,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://fredsazy.com",
     title: "Fredsazy - Software Development, DevOps & Tech Insights",
     description:
       "Practical engineering guides, code tutorials, and tech strategy for modern builders.",
     siteName: "Fredsazy",
     images: [
       {
-        url: "/og-image.jpg",
+        url: "/opengraph-image",
         width: 1200,
         height: 630,
         alt: "Fredsazy - Tech Insights by Iria Fredrick Victor",
@@ -114,7 +112,7 @@ export const metadata: Metadata = {
       "Practical engineering guides, code tutorials, and tech strategy.",
     creator: "@fredsazy",
     site: "@fredsazy",
-    images: ["/og-image.jpg"],
+    images: ["/opengraph-image"],
   },
   robots: {
     index: true,
@@ -146,20 +144,11 @@ export const metadata: Metadata = {
   },
   applicationName: "Fredsazy",
   generator: "Next.js",
-  manifest: "/site.webmanifest",
   icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
-      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
-    ],
-    apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
-    shortcut: ["/favicon.ico"],
+    icon: [{ url: "/logo.png", type: "image/png" }],
+    apple: [{ url: "/logo.png", type: "image/png" }],
   },
   other: {
-    "google-adsense-account": process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_ID,
     "msapplication-TileColor": "#0f172a",
     "theme-color": "#0f172a",
   },
@@ -174,8 +163,6 @@ export default function RootLayout({
     <html lang="en" className={workSans.variable}>
       <head>
 
-        <meta name="google-adsense-account" content="ca-pub-3588939653643864"></meta>
-        
         {/* Google Analytics */}
         {GA_TRACKING_ID && (
           <>

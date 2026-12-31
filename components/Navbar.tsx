@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Menu, X, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSession, signOut } from "next-auth/react";
@@ -13,7 +14,7 @@ const navItems = [
   { label: "Contact", href: "/contact" },
 ];
 
-const Navbar = () => {
+const Navbar = ({ siteName = "Fredsazy" }: { siteName?: string }) => {
   const [open, setOpen] = useState(false);
   const { data: session, status } = useSession();
 
@@ -25,7 +26,7 @@ const Navbar = () => {
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between md:px-10 px-4 py-4">
         <Link href="/" className="text-xl font-bold tracking-tight text-slate-950">
-          Fredsazy
+          {siteName}
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">
@@ -50,9 +51,13 @@ const Navbar = () => {
                 className="flex items-center gap-2 hover:text-indigo-600 transition"
               >
                 {session.user?.image ? (
-                  <img
+                  <Image
                     src={session.user.image}
                     alt={session.user.name || "User"}
+                    width={32}
+                    height={32}
+                    sizes="32px"
+                    unoptimized
                     className="h-8 w-8 rounded-full"
                   />
                 ) : (
@@ -121,9 +126,13 @@ const Navbar = () => {
                     onClick={() => setOpen(false)}
                   >
                     {session.user?.image ? (
-                      <img
+                      <Image
                         src={session.user.image}
                         alt={session.user.name || "User"}
+                        width={32}
+                        height={32}
+                        sizes="32px"
+                        unoptimized
                         className="h-8 w-8 rounded-full"
                       />
                     ) : (

@@ -3,14 +3,13 @@ import { EyeIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import { Button } from "./ui/button";
 import { Post } from "@/sanity/types";
 import { Author } from "@/sanity/types";
 import { urlFor } from "@/sanity/lib/image";
 
 export type StartupTypeCard = Omit<Post, "author"> & { author?: Author };
 
-const StartupCard = ({ post }: { post: StartupTypeCard }) => {
+const StartupCard = ({ post, priority = false }: { post: StartupTypeCard; priority?: boolean }) => {
   const {
     _createdAt,
     views,
@@ -44,15 +43,16 @@ const StartupCard = ({ post }: { post: StartupTypeCard }) => {
         </Link>
           </div>
           <Link href={`/blog/${post.slug?.current}`}>
-            <h3 className="text-26-semibold line-clamp-3">{title}</h3>
+            <h3 className="startup-card_title">{title}</h3>
           </Link>
         </div>
         <Link href={`/author/${author?._id}`}>
-          <img
-            src={author?.image ? urlFor(author.image).url() : "https://placehold.co/48x48"}
+          <Image
+            src={author?.image ? urlFor(author.image).width(96).height(96).fit("crop").url() : "/logo.png"}
             alt={author?.name || "author avatar"}
             width={48}
             height={48}
+            sizes="48px"
             className="rounded-full"
           />
         </Link>
@@ -60,11 +60,15 @@ const StartupCard = ({ post }: { post: StartupTypeCard }) => {
 
       <Link href={`/blog/${post.slug?.current}`}>
         <p className="startup-card_desc">{description}</p>
-        <img
-          src={post.mainImage ? urlFor(post.mainImage).url() : "https://placehold.co/450x300"}
-          alt={title || "article image"}
+        <Image
+          src={post.mainImage ? urlFor(post.mainImage).width(900).height(500).fit("crop").url() : "/logo.png"}
+          alt={post.mainImage?.alt || title || "article image"}
+          width={900}
+          height={500}
+          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
           className="startup-card_img"
-          loading="lazy"
         />
       </Link>
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Terms of Service | Fredsazy",
   description: "Terms of Service for Fredsazy - Software development, DevOps, and technology insights platform.",
-  robots: "noindex, follow",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {

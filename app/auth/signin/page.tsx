@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: "Sign In",
   description: "Sign in to your account",
+  robots: { index: false, follow: false },
 };
 
 export default function SignInPage() {
