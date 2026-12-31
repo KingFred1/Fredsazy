@@ -147,8 +147,8 @@ export const metadata: Metadata = {
   generator: "Next.js",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/icons/fredsazy.svg", type: "image/svg+xml", sizes: "any" }],
-    apple: [{ url: "/icons/fredsazy.svg", type: "image/svg+xml", sizes: "any" }],
+    icon: [{ url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" }],
+    apple: [{ url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" }],
   },
   other: {
     "msapplication-TileColor": "#0f172a",

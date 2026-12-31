@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Menu, X, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSession, signOut } from "next-auth/react";
+import PwaInstallButton from "@/components/PwaInstallButton";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -89,6 +90,8 @@ const Navbar = ({ siteName = "Fredsazy" }: { siteName?: string }) => {
             </div>
           )}
         </div>
+
+        <PwaInstallButton />
 
         <Button
           variant="ghost"
