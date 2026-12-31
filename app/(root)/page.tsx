@@ -163,7 +163,7 @@ export default async function Home({ searchParams }: {
           </div>
           <p className="text-sm text-slate-500">{posts.length} {posts.length === 1 ? "story" : "stories"}</p>
         </div>
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-8 md:gap-9 xl:gap-10 md:grid-cols-2 xl:grid-cols-3">
           {posts.slice(featured ? 1 : 0).length > 0 ? (
             <>
               {posts.slice(featured ? 1 : 0, (featured ? 1 : 0) + 3).map((post, index) => <StartupCard key={post._id} post={post} priority={index === 0} />)}
