@@ -6,7 +6,7 @@ import { Copy, Check } from 'lucide-react';
 export default function CodeBlockEnhancer() {
   useEffect(() => {
     const addCopyButtons = () => {
-      const preElements = document.querySelectorAll('pre.hljs');
+      const preElements = document.querySelectorAll<HTMLPreElement>('pre.hljs');
       
       preElements.forEach((pre) => {
         // Skip if already has a copy button

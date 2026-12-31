@@ -5,9 +5,10 @@ import { STARTUP_VIEWS_QUERY } from "@/sanity/lib/queries";
 import { writeClient } from "@/sanity/lib/write-client";
 
 const View = async ({ id }: { id: string }) => {
-  const { views: totalViews } = await client
+  const postViews = await client
     .withConfig({ useCdn: false })
     .fetch(STARTUP_VIEWS_QUERY, { id });
+  const totalViews = postViews?.views ?? 0;
 
   try {
     await writeClient

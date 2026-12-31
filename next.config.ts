@@ -31,19 +31,12 @@ const nextConfig: NextConfig = {
     ]
   },
 
-  // Ignore ESLint errors
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  
   // experimental: {
   //   ppr: "incremental",
   //   after: true
   // },
   devIndicators: {
-    appIsrStatus: true,
-    buildActivity: true,
-    buildActivityPosition: "bottom-right",
+    position: "bottom-right",
   }
 };
 
