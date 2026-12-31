@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Fredsazy Insights",
+  "short_name": "Fredsazy",
+  "description": "Practical perspectives on technology, software engineering, AI, and product strategy.",
+  "lang": "en",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "categories": ["news", "technology", "education"],
+  "icons": [
+    {
+      "src": "/icons/fredsazy.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

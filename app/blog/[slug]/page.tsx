@@ -160,7 +160,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     },
     applicationName: "Fredsazy",
     referrer: "origin-when-cross-origin",
-    manifest: "/site.webmanifest",
+    manifest: "/manifest.webmanifest",
     
     // Bookmark and RSS
     other: {

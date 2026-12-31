@@ -20,5 +20,6 @@ To enable AdSense, set **Enable ads**, the approved publisher ID, and the ad-slo
 - `/sitemap.xml` includes public, indexable article and author URLs.
 - `/feed.xml` provides the latest indexable articles.
 - Public pages set route-specific canonicals; account pages are noindex.
+- The site is installable as a PWA with a web manifest, app icon, and production service worker. Only static assets and the offline fallback are cached; article HTML, account pages, API routes, and Studio data remain network-only/private.
 
 Production validation: run `npm run build`.

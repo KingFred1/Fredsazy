@@ -5,6 +5,7 @@ import "./globals.css";
 import "easymde/dist/easymde.min.css";
 import { SessionProvider } from "next-auth/react";
 import Script from "next/script";
+import PwaRegister from "@/components/PwaRegister";
 
 const workSans = localFont({
   src: [
@@ -144,9 +145,10 @@ export const metadata: Metadata = {
   },
   applicationName: "Fredsazy",
   generator: "Next.js",
+  manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/logo.png", type: "image/png" }],
-    apple: [{ url: "/logo.png", type: "image/png" }],
+    icon: [{ url: "/icons/fredsazy.svg", type: "image/svg+xml", sizes: "any" }],
+    apple: [{ url: "/icons/fredsazy.svg", type: "image/svg+xml", sizes: "any" }],
   },
   other: {
     "msapplication-TileColor": "#0f172a",
@@ -190,6 +192,7 @@ export default function RootLayout({
         )}
       </head>
       <body>
+        <PwaRegister />
         <SessionProvider>{children}</SessionProvider>
       </body>
     </html>
