@@ -7,7 +7,23 @@ import { Post } from "@/sanity/types";
 import { Author } from "@/sanity/types";
 import { urlFor } from "@/sanity/lib/image";
 
-export type StartupTypeCard = Omit<Post, "author"> & { author?: Author };
+export type StartupTypeCard = {
+  _id: string;
+  _createdAt: string;
+  slug?: Post["slug"] | null;
+  views?: number | null;
+  title?: string | null;
+  category?: string | null;
+  mainImage?: Post["mainImage"] | null;
+  description?: string | null;
+  author?: {
+    _id: string;
+    name?: string | null;
+    username?: string | null;
+    bio?: string | null;
+    image?: Author["image"] | null;
+  } | null;
+};
 
 const StartupCard = ({ post, priority = false }: { post: StartupTypeCard; priority?: boolean }) => {
   const {

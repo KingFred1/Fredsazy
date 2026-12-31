@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { client } from "@/sanity/lib/client";
 import { AUTHOR_BY_ID_QUERY, STARTUPS_BY_AUTHOR_QUERY } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
-import StartupCard, { StartupTypeCard } from "@/components/StartupCard";
+import StartupCard from "@/components/StartupCard";
 import type { Metadata } from "next";
 
 // Next.js 16: params is a Promise
@@ -72,7 +72,7 @@ export default async function AuthorPage({
           </div>
           <ul className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {posts?.length ? (
-              posts.slice(0, 3).map((post: StartupTypeCard) => (
+              posts.slice(0, 3).map((post) => (
                 <StartupCard key={post._id} post={post} />
               ))
             ) : (
