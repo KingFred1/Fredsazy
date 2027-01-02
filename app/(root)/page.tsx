@@ -43,8 +43,30 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: "/" },
-    openGraph: { type: "website", url: "https://fredsazy.com/", title, description, siteName: settings.siteName || "Fredsazy" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: {
+      type: "website",
+      url: "https://fredsazy.com/",
+      title,
+      description,
+      siteName: settings.siteName || "Fredsazy",
+      images: [{
+        url: "https://fredsazy.com/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Fredsazy — thoughtful perspectives on technology and engineering",
+      }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      creator: "@fredsazy",
+      site: "@fredsazy",
+      images: [{
+        url: "https://fredsazy.com/opengraph-image",
+        alt: "Fredsazy — thoughtful perspectives on technology and engineering",
+      }],
+    },
   };
 }
 

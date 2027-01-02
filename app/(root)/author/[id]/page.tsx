@@ -13,11 +13,32 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const author = await client.fetch(AUTHOR_BY_ID_QUERY, { id });
   if (!author) return { title: "Author not found", robots: { index: false, follow: true } };
 
+  const authorImage = author.image
+    ? urlFor(author.image).width(1200).height(630).fit("crop").url()
+    : "https://fredsazy.com/opengraph-image";
+  const authorTitle = `${author.name || "Author"} — articles and profile`;
+  const authorDescription = author.bio || `Read articles by ${author.name || "this Fredsazy author"}.`;
+
   return {
-    title: `${author.name || "Author"} — articles and profile`,
-    description: author.bio || `Read articles by ${author.name || "this Fredsazy author"}.`,
+    title: authorTitle,
+    description: authorDescription,
     alternates: { canonical: `/author/${id}` },
-    openGraph: { type: "profile", title: author.name || "Fredsazy author", description: author.bio || undefined },
+    openGraph: {
+      type: "profile",
+      url: `https://fredsazy.com/author/${id}`,
+      siteName: "Fredsazy",
+      title: authorTitle,
+      description: authorDescription,
+      images: [{ url: authorImage, width: 1200, height: 630, alt: author.name || "Fredsazy author" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: authorTitle,
+      description: authorDescription,
+      creator: "@fredsazy",
+      site: "@fredsazy",
+      images: [{ url: authorImage, alt: author.name || "Fredsazy author" }],
+    },
   };
 }
 

@@ -107,13 +107,17 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title:
-      "Fredsazy - Software Development, Business startups, DevOps & Tech Insights",
+    title: "Fredsazy — Technology, Engineering & AI Insights",
     description:
-      "Practical engineering guides, code tutorials, and tech strategy.",
+      "Practical perspectives on technology, software engineering, AI, and product strategy.",
     creator: "@fredsazy",
     site: "@fredsazy",
-    images: ["/opengraph-image"],
+    images: [
+      {
+        url: "https://fredsazy.com/opengraph-image",
+        alt: "Fredsazy — thoughtful perspectives on technology and engineering",
+      },
+    ],
   },
   robots: {
     index: true,

@@ -120,7 +120,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       card: "summary_large_image",
       title: seoTitle,
       description: seoDescription,
-      images: [imageUrl],
+      images: [{ url: imageUrl, alt: post.mainImage?.alt || post.title || "Fredsazy article" }],
       creator: "@fredsazy",
       site: "@fredsazy",
     },
@@ -164,7 +164,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     
     // Bookmark and RSS
     other: {
-      "twitter:image:alt": post.title,
       "article:published_time": post._createdAt,
       "article:modified_time": post._updatedAt,
       "article:author": post.author?.name || "Iria Fredrick Victor (Fredsazy)",
